@@ -1,0 +1,35 @@
+{% extends 'payment/base.html' %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block body %}
+
+
+<h3 class="text-center fw-bold mt-5 text-success">employee create Page</h3>
+<div class="container mt-2  d-flex align-items-center justify-content-center ">
+    <div class=" card w-50 d-flex mt-3 shadow">
+    <div class="card-header bg-primary"></div>
+    <div class="card-body m-2">
+        <h3 class="text-primary fw-bold fs-2 ">Admin Log In</h3>
+  
+        <div class="align-items-center mt-2 " >
+            <input type="text" placeholder="Employee Id" class="align-items-center mt-2 form-control">
+            <input type="text"placeholder="Employee full name"class="align-items-center mt-2 form-control">
+            <p class="mt-2">Date Of birth:</p>
+            <input type="date" placeholder="date of birth"class="align-items-center form-control">
+            <p>Hiredate:</p>
+            <input type="date" placeholder="Hiredate"class="align-items-center  form-control">
+            <input type="text" placeholder="Designation"class="align-items-center mt-2 form-control">
+            <input type="text" placeholder="department"class="align-items-center mt-2 form-control">
+        </div>
+        <div class="text-center"><a href="#" class="btn btn-primary mt-2 align-items-center mt-2 justify-content-center">create new Employee</a></div>
+    </div>
+  
+
+</div>
+
+</div>
+<div class="text-center ">
+    <a href="{% url 'admin_login' %}" class="btn btn-danger w-auto shadow">Back</a>
+</div>
+{% endblock %}

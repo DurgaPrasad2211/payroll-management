@@ -1,0 +1,121 @@
+{% extends 'payment/base.html' %}
+
+{% block title %}Admin page{% endblock %}
+
+{% block body %}
+<style>
+  .date-time-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    background: #e0e7ff;
+    padding: 10px 15px;
+    border-radius: 8px;
+  }
+
+  .welcome {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .date {
+    background: #fff;
+    padding: 5px 12px;
+    border-radius: 6px;
+    margin-right: 10px;
+  }
+
+  .time {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  thead {
+    background: #0a2a66;
+    color: #fff;
+  }
+
+  th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .online {
+    color: green;
+    font-weight: bold;
+  }
+
+  .offline {
+    color: red;
+    font-weight: bold;
+  }
+
+  .shift {
+    font-weight: bold;
+    color: #0a2a66;
+  }
+</style>
+
+<!-- Main Content -->
+<div class="date-time-top">
+  <div class="welcome">Welcome, {{ user.username }}</div>
+  <div>
+    <span class="date">{{ current_time|date:"l, F d, Y" }}</span>
+    <span class="time">{{ current_time|date:"h:i:s A" }}</span>
+  </div>
+</div>
+
+<!-- Employee Table -->
+<table>
+  <thead>
+    <tr>
+      <th>Emp ID</th>
+      <th>Full Name</th>
+      <th>Designation</th>
+      <th>Contract</th>
+      <th>Work Hours</th>
+      <th>Overtime</th>
+      
+    </tr>
+  </thead>
+  <tbody>
+    {% for e in emp_list %}
+    <tr>
+      <td>{{ e.EmpId }}</td>
+      <td>{{ e.FullName }}</td>
+      <td>{{ e.Designation }}</td>
+      <td>{{ e.Contract }}</td>
+      <td>{{ e.WorkHours }}</td>
+      <td>{{ e.Overtime }}</td>
+ 
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  function updateTime() {
+    let now = new Date();
+    let optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    let optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+
+    document.querySelector('.date').textContent = now.toLocaleDateString(undefined, optionsDate);
+    document.querySelector('.time').textContent = now.toLocaleTimeString(undefined, optionsTime);
+  }
+
+  setInterval(updateTime, 1000);
+  updateTime();
+</script>
+{% endblock %}

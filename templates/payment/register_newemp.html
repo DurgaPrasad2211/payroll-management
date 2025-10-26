@@ -1,0 +1,68 @@
+{% extends 'payment/base.html' %}
+{% load static %}
+
+{% block body %}
+<div class="container mt-5">
+  <h2 class="text-center mb-4">Employee Registration</h2>
+
+  <form method="POST" action="{% url 'register_employee' %}" id="employeeForm">
+    {% csrf_token %}
+
+    <div class="row my-4">
+      <div class="col">
+        <label>EmpId</label>
+        <input type="text" name="EmpId" class="form-control" placeholder="Employee ID" required>
+      </div>
+      <div class="col">
+        <label>Full Name</label>
+        <input type="text" name="FullName" class="form-control" placeholder="Full Name" required>
+      </div>
+      <div class="col">
+        <label>Designation</label>
+        <input type="text" name="Designation" class="form-control" placeholder="Designation" required>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col">
+        <label>Contract</label>
+        <select name="Contract" class="form-select" required>
+          <option value="">Select...</option>
+          <option>Full Time</option>
+          <option>Part Time</option>
+          <option>Contractual</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Date Of Birth</label>
+        <input type="date" name="DateOfBirth" class="form-control" required>
+      </div>
+      <div class="col">
+        <label>Date Of Joining</label>
+        <input type="date" name="DateOfJoining" class="form-control" required>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col">
+        <label>Email</label>
+        <input type="email" name="Email" class="form-control" placeholder="Email Address" required>
+      </div>
+      <div class="col">
+        <label>UAN Number</label>
+        <input type="text" name="UANNumber" class="form-control" placeholder="UAN Number" required>
+      </div>
+      <div class="col">
+        <!-- Password hidden with default value -->
+        <input type="hidden" name="Password" value="SSSD@1234">
+        <label>Password</label>
+        <input type="text" value="SSSD@1234" class="form-control" disabled>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button type="submit" class="btn btn-custom px-4 btn-success">Register Employee</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

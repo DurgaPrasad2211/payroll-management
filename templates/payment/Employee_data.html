@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Employee Report</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    display: flex;
+    height: 100vh;
+    background-image: linear-gradient(to top, #fff1eb 0%, #ace0f9 100%);
+    color: DarkSlateGrey;
+    text-align: center;
+  }
+  .sidebar {
+    width: 250px;
+    background-color: Navy;
+    color: white;
+    height: 100%;
+    padding: 20px 10px;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sidebar .user-icon { font-size: 80px; margin-bottom: 10px; }
+  .sidebar h1 { font-size: 22px; margin: 10px 0 20px; }
+  .sidebar a {
+    display: block; color: white; padding: 12px; text-decoration: none;
+    margin: 8px 0; border-radius: 8px; font-size: 25px; 
+    transition: background 0.3s, transform 0.2s;
+  }
+  .sidebar a:hover { background: MediumBlue; color:white; }
+  .logout-btn {
+    padding: 12px; border-radius: 8px; font-size: 16px;
+    font-weight: 600; text-decoration: none; color:white;
+  }
+  .main-content { flex: 1; display: flex; flex-direction: column; padding: 30px; overflow-y: auto; }
+  .main-content h1 { font-size: 28px; margin-bottom: 10px; }
+  .main-content p { font-size: 20px; margin-bottom: 30px; }
+  .report-container {
+    background-image: linear-gradient(to top, #f3e7e9 0%, #e3eeff 99%);
+    backdrop-filter: blur(8px);
+    padding: 25px; border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    margin-top: 20px; animation: fadeIn 0.5s ease-in-out;
+  }
+  .card-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 2fr)); gap: 20px; }
+  .card {
+    background: linear-gradient(90deg,rgba(36, 0, 20, 1) 0%, rgba(18, 9, 121, 1) 0%, rgba(0, 212, 255, 1) 76%);
+    padding: 20px; border-radius: 15px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 16px; color: white; }
+  .card p  { font-size: 15px; margin: 0; font-weight: bold; color: white; }
+  .card-name   { background: linear-gradient(135deg,#667eea,#764ba2); }
+  .card-today  { background: linear-gradient(135deg,#43cea2,#185a9d); }
+  .card-present{ background: linear-gradient(135deg,#ff9966,#ff5e62); }
+  .card-leaves { background: linear-gradient(135deg,#f7971e,#ffd200); color:#333; }
+  .card-ot     { background: linear-gradient(135deg,#00c6ff,#0072ff); }
+  .card-profile{ background: linear-gradient(135deg,#00c6ff,#0072ff); }
+  .card-daily  { background: linear-gradient(135deg,#667eea,#764ba2); }
+  .card-monthly{ background: linear-gradient(135deg,#43cea2,#185a9d); }
+  p1{ font-size: 30px; height: 100px; }
+  p2{ font-size: 50px; height: 75px; font-weight: bold; }
+  .btn {
+    margin-top: 20px; padding: 10px 20px;
+    background: DarkSlateGrey; color: white;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: 0.3s; font-size: 15px; margin-right: 10px;
+  }
+  .edit { background: DarkSlateGrey; }
+  .timer-section { margin-top: 40px; font-size: 24px; color: blue; }
+
+  /* New button styles */
+  .btn-time {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 10px;
+    margin: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+    transition: 0.3s;
+  }
+  .btn-in { background: green; }
+  .btn-out { background: red; }
+  #timerDisplay {
+    font-size: 28px;
+    font-weight: bold;
+    color: darkblue;
+    margin-top: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="top">
+    <i class="fas fa-user-circle user-icon"></i>
+    <h1>SSSD CORP</h1>
+    <a href="#" onclick="loadContent('profile')"><i class="fas fa-id-card"></i><br><br>Employee Profile</a>
+    <a href="#" onclick="loadContent('daily')"><i class="fas fa-calendar-day"></i> <br><br>Daily Report</a>
+    <a href="#" onclick="loadContent('monthly')"><i class="fas fa-calendar-alt"></i><br><br>Monthly Report</a>
+  </div>
+  <a href="{% url 'emp_login'%}" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
+
+<div class="main-content" id="mainContent"></div>
+
+<script>
+let employee = {
+  id: "{{ employee.EmpId }}",
+  name: "{{ employee.FullName }}",
+  email: "{{ employee.Email|default:'' }}",
+  phone: "{{ employee.Phone|default:'' }}",
+  gender: "{{ employee.Gender|default:'' }}",
+  address: "{{ employee.Address|default:'' }}",
+  bank: "{{ employee.BankDetails|default:'' }}",
+  designation: "{{ employee.Designation|default:'' }}",
+  contract: "{{ employee.Contract|default:'' }}",
+  shift: "{{ employee.Shift|default:'' }}",
+  amin: "{{ employee.AmIn|default:'' }}",
+  amout: "{{ employee.AmOut|default:'' }}",
+  pmin: "{{ employee.PmIn|default:'' }}",
+  pmout: "{{ employee.PmOut|default:'' }}",
+  WorkHours: "{{ employee.WorkHours|default:0 }}",
+  ot: "{{ employee.Overtime|default:0 }}",
+  dob: "{{ employee.DateOfBirth|date:'Y-m-d' }}",
+  doj: "{{ employee.DateOfJoining|date:'Y-m-d' }}",
+  salary: "{{ employee.Salary|default:'N/A' }}",
+  status: "{{ employee.Status|default:'' }}",
+  UAN: "{{ employee.UAN|default:'' }}",
+  date: "{{ employee.Date|date:'Y-m-d' }}",
+  oth: "{{ employee.Overtime|default:0 }}",
+  month: "{{ employee.Month|default:'' }}",
+  totalWorkHours: "{{ employee.TotalWorkHours|default:0 }}",
+  totalot: "{{ employee.TotalOT|default:0 }}",
+  leaves: "{{ employee.Leaves|default:0 }}"
+};
+
+function homeScreen(){
+  const content = document.getElementById("mainContent");
+  content.innerHTML = `
+    <p2>Employee Work Report</p2>
+    <p1>Welcome to the Employee Report Dashboard.</p1>
+    <div class="card-container">
+      <div class="card card-name"><h3>Employee Name</h3><p>${employee.name}</p></div>
+      <div class="card card-today"><h3>Today’s Hours</h3><p id="todayHours">${employee.WorkHours} hrs</p></div>
+      <div class="card card-present"><h3>Present Days</h3><p>20</p></div>
+      <div class="card card-leaves"><h3>Leaves</h3><p>${employee.leaves}</p></div>
+      <div class="card card-ot"><h3>OT Hours</h3><p id="todayOT">${employee.ot} hrs</p></div>
+    </div>
+
+    <!-- Timer and buttons -->
+    <div class="timer-section">
+      <div id="timerDisplay">00:00:00</div>
+      <button class="btn-time btn-in" onclick="timeIn()">Time In</button>
+      <button class="btn-time btn-out" onclick="timeOut()">Time Out</button>
+    </div>
+  `;
+}
+
+function loadContent(section){
+  const content = document.getElementById("mainContent");
+  if(section === "profile"){
+    content.innerHTML = `
+      <div class="report-container">
+      <h1>Employee Profile</h1>
+      <div class="card-container ">
+        <div class="card card-profile"><h3>Emp ID</h3><p>${employee.id}</p></div>
+        <div class="card card-profile"><h3>Name</h3><p>${employee.name}</p></div>
+        <div class="card card-profile"><h3>Email</h3><p>${employee.email}</p></div>
+        <div class="card card-profile"><h3>Phone</h3><p>${employee.phone}</p></div>
+        <div class="card card-profile"><h3>Gender</h3><p>${employee.gender}</p></div>
+        <div class="card card-profile"><h3>Address</h3><p>${employee.address}</p></div>
+        <div class="card card-profile"><h3>Designation</h3><p>${employee.designation}</p></div>
+        <div class="card card-profile"><h3>Contract</h3><p>${employee.contract}</p></div>
+        <div class="card card-profile"><h3>Shift</h3><p>${employee.shift}</p></div>
+        <div class="card card-profile"><h3>Date of Birth</h3><p>${employee.dob}</p></div>
+        <div class="card card-profile"><h3>Date of Joining</h3><p>${employee.doj}</p></div>
+        <div class="card card-profile"><h3>Salary</h3><p>${employee.salary}</p></div>
+        <div class="card card-profile"><h3>Bank A/C</h3><p>${employee.bank}</p></div>
+        <div class="card card-profile"><h3>UAN</h3><p>${employee.UAN}</p></div>
+      </div>
+      <button class="btn" onclick="homeScreen()">Back</button>
+    `;
+  }
+  else if(section === "daily"){
+    content.innerHTML = `
+      <div class="report-container">
+        <h1>Daily Report</h1>
+        <div class="card-container">
+          <div class="card card-daily"><h3>Date</h3><p>${employee.date}</p></div>
+          <div class="card card-daily"><h3>Shift</h3><p>${employee.shift}</p></div>
+          <div class="card card-daily"><h3>In-Time</h3><p>${employee.amin}</p></div>
+          <div class="card card-daily"><h3>Out-Time</h3><p>${employee.pmout}</p></div>
+          <div class="card card-daily"><h3>Work Hours</h3><p>${employee.WorkHours}</p></div>
+          <div class="card card-daily"><h3>Overtime</h3><p>${employee.oth} hrs</p></div>
+        </div>
+        <button class="btn" onclick="homeScreen()">Back</button>
+    `;
+  }
+  else if(section === "monthly"){
+    content.innerHTML = `
+      <div class="report-container">
+        <h1>Monthly Report</h1>
+        <div class="card-container">
+          <div class="card card-monthly"><h3>Month</h3><p>${employee.month}</p></div>
+          <div class="card card-monthly"><h3>Total Work Hours</h3><p>${employee.totalWorkHours}</p></div>
+          <div class="card card-monthly"><h3>Total Overtime</h3><p>${employee.totalot} hrs</p></div>
+          <div class="card card-monthly"><h3>Leaves</h3><p>${employee.leaves}</p></div>
+          <div class="card card-monthly"><h3>Salary</h3><p>${employee.salary}</p></div>
+        </div>
+        <button class="btn" onclick="homeScreen()">Back</button>
+    `;
+  }
+}
+
+function logout(){
+  alert("You have logged out successfully!");
+  window.location.href = "{% url 'emp_login' %}";
+}
+
+/* Timer Logic */
+let timerInterval;
+let startTime;
+let elapsedTime = 0;
+
+function formatTime(ms){
+  let totalSeconds = Math.floor(ms / 1000);
+  let hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+  let mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  let secs = String(totalSeconds % 60).padStart(2, "0");
+  return `${hrs}:${mins}:${secs}`;
+}
+
+function timeIn(){
+  if(timerInterval){ return; }
+  startTime = new Date();
+
+  fetch("{% url 'time_in' %}", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+    body: JSON.stringify({ EmpId: employee.id, time_in: startTime.toISOString() })
+  });
+
+  timerInterval = setInterval(()=>{
+    elapsedTime = new Date() - startTime;
+    document.getElementById("timerDisplay").innerText = formatTime(elapsedTime);
+  }, 1000);
+}
+
+function timeOut(){
+  if(!timerInterval){ return; }
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  let endTime = new Date();
+  let totalHours = elapsedTime / (1000 * 60 * 60);
+  let overtime = totalHours > 8 ? (totalHours - 8).toFixed(2) : 0;
+
+  fetch("{% url 'time_out' %}", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+    body: JSON.stringify({
+      EmpId: employee.id,
+      time_out: endTime.toISOString(),
+      total_hours: totalHours.toFixed(2),
+      overtime: overtime
+    })
+  });
+
+  document.getElementById("todayHours").innerText = `${totalHours.toFixed(2)} hrs`;
+  document.getElementById("todayOT").innerText = `${overtime} hrs`;
+  alert(`Work hours: ${totalHours.toFixed(2)} | OT: ${overtime}`);
+}
+
+homeScreen();
+</script>
+</body>
+</html>

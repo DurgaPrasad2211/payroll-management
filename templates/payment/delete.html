@@ -1,0 +1,30 @@
+{% extends 'payment/base.html' %}
+{% load static %}
+{% block body %}
+<div class="container">
+  <div class="row mt-3">
+    <div class="col">
+      <h2 style="text-align: center;">Delete Employee</h2>
+      <form action="{% url 'delete_employee' emp.EmpId %}" method="POST">
+        {% csrf_token %}
+
+        <p class="h4">Employee ID : {{ emp.EmpId }} </p>
+        <p class="h4">Employee Name : {{ emp.FullName }}</p>
+        <p class="h4">Employee Designation : {{ emp.Designation }}</p>
+        <p class="h4">Employee Contract : {{ emp.Contract }}</p>
+        <p class="h4">Employee DateOfBirth : {{ emp.DateOfBirth }}</p>
+        <p class="h4">Employee DateOfJoining : {{ emp.DateOfJoining }}</p>
+        <p class="h4">Employee Email : {{ emp.Email }}</p>
+        <p class="h4">Employee Password : {{ emp.Password }}</p>
+        <p class="h4">Employee UANNumber : {{ emp.UANNumber }}</p>
+
+        <p class="h4 text-warning">Do you Want to Delete ?</p>
+
+        <button type="submit" class="btn btn-danger btn-sm">Yes</button>
+        <a href="{% url 'employee_list' %}" class="btn btn-danger btn-sm">No</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

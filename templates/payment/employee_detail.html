@@ -1,0 +1,157 @@
+{% extends 'payment/base.html' %}
+{% block title %}Employee Details{% endblock %}
+
+{% block body %}
+<style>
+  .employee-card {
+    max-width: 1000px;
+    margin: 30px auto;
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-family: Arial, sans-serif;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 20px;
+    color: #0a2a66;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .employee-card h3 {
+    color: #0a2a66;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .employee-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+  }
+
+  .grid-item {
+    background: #f1f5ff;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  .grid-item strong {
+    display: block;
+    color: #1c3e84;
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+  }
+  table th, table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: center;
+  }
+  table th {
+    background-color: #0a2a66;
+    color: white;
+  }
+  table tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  .totals {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f1f5ff;
+    border-radius: 8px;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .btn-group {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    color: #fff;
+    transition: 0.3s;
+  }
+
+  .btn-danger { background-color: #dc3545; }
+  .btn-danger:hover { background-color: #b02a37; }
+
+  .btn-success { background-color: #28a745; }
+  .btn-success:hover { background-color: #1e7e34; }
+</style>
+
+<div class="employee-card">
+  <a href="{% url 'daily_report' %}" class="back-link">
+    ← Back to Daily Report
+  </a>
+
+  <h3>{{ employee.FullName }} - Daily Records</h3>
+
+  <!-- Employee Basic Info -->
+  <div class="employee-grid">
+    <div class="grid-item"><strong>ID</strong> {{ employee.EmpId }}</div>
+    <div class="grid-item"><strong>Name</strong> {{ employee.FullName }}</div>
+    <div class="grid-item"><strong>Shift</strong> {{ employee.Shift }}</div>
+  </div>
+
+  <!-- Daily Records Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Work Hours</th>
+        <th>Overtime</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>{{ r.Date|date:"M. d, Y" }}</td>
+        <td>{{ r.WorkHours }}</td>
+        <td>{{ r.Overtime }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3">No records available.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Totals -->
+  <div class="totals">
+    Total Work Hours: {{ total_hours }} hrs | 
+    Total Overtime: {{ total_overtime }} hrs
+  </div>
+
+  <!-- Export Buttons -->
+  <div class="btn-group">
+    <a href="{% url 'export_employee_pdf' employee.EmpId %}" class="btn btn-danger">Download PDF</a>
+    <a href="{% url 'export_employee_excel' employee.EmpId %}" class="btn btn-success">Download Excel</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends 'payment/base.html' %}
+{% load static %}
+{% block title %}Employee Paycheck{% endblock %}
+
+{% block body %}
+<style>
+  .paycheck-container {
+    width: 80%;
+    margin: 20px auto;
+    background: #fff;
+    padding: 25px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    font-family: Arial, sans-serif;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .header h2 {
+    margin: 0;
+    color: #0a2a66;
+  }
+
+  .search-box {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+
+  .search-box input,
+  .search-box select {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #aaa;
+    min-width: 200px;
+  }
+
+  .search-box button,
+  .search-box a.btn {
+    padding: 8px 14px;
+    border-radius: 5px;
+    border: none;
+    text-decoration: none;
+    color: white;
+  }
+
+  .search-box button {
+    background-color: #0d6efd;
+  }
+
+  .search-box a.btn {
+    background-color: #6c757d;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 20px;
+    gap: 15px;
+  }
+
+  .details-grid label {
+    font-weight: bold;
+    margin-right: 10px;
+  }
+
+  .details-grid input {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #f9f9f9;
+  }
+
+  .salary-table {
+    width: 48%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .salary-table th,
+  .salary-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+  }
+
+  .salary-table th {
+    width: 150px;
+    background: #f1f5fb;
+  }
+
+  .btn-download {
+    display: block;
+    width: 200px;
+    margin: 0 auto;
+    padding: 12px;
+    text-align: center;
+    background: #28a745;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .alert {
+    text-align: center;
+    padding: 15px;
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 5px;
+    margin-top: 20px;
+  }
+</style>
+
+<div class="paycheck-container">
+  <div class="logo" style="text-align:center; margin-bottom:20px;">
+    <img src="{% static 'images/SSSD_logo.jpg' %}" alt="SSSD Logo" style="max-width:150px;">
+  </div>
+
+  <!-- Title -->
+  <div class="header">
+    <h2>PAYCHECK</h2>
+  </div>
+
+  <!-- Search Form -->
+  <form method="post" class="search-box">
+    {% csrf_token %}
+    <select name="employee">
+      <option value="">Select Employee</option>
+      {% for emp in employees %}
+        <option value="{{ emp.EmpId }}" 
+          {% if employee and emp.EmpId|stringformat:"s" == employee.EmpId|stringformat:"s" %}selected{% endif %}>
+          {{ emp.EmpId }} - {{ emp.FullName }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <input type="text" name="month" placeholder="Enter Month (e.g. September)"
+      value="{% if paycheck %}{{ paycheck.Month }}{% elif request.POST.month %}{{ request.POST.month }}{% endif %}">
+
+    <button type="submit">Search</button>
+    <a href="{% url 'paycheck' %}" class="btn">Reset</a>
+  </form>
+
+  {% if paycheck %}
+  <!-- Employee Details -->
+  <div class="details-grid">
+    <div>
+      <label>Employee ID:</label>
+      <input type="text" value="{{ employee.EmpId }}" readonly>
+    </div>
+    <div>
+      <label>Employee Name:</label>
+      <input type="text" value="{{ employee.FullName }}" readonly>
+    </div>
+    <div>
+      <label>Designation:</label>
+      <input type="text" value="{{ employee.Designation }}" readonly>
+    </div>
+    <div>
+      <label>Contract:</label>
+      <input type="text" value="{{ employee.Contract }}" readonly>
+    </div>
+    <div>
+      <label>Shift:</label>
+      <input type="text" value="{{ employee.Shift }}" readonly>
+    </div>
+   
+    <div>
+      <label>Joining Date:</label>
+      <input type="text" value="{{ employee.DateOfJoining }}" readonly>
+    </div>
+    <div>
+      <label>Date of Birth:</label>
+      <input type="text" value="{{ employee.DateOfBirth }}" readonly>
+    </div>
+  </div>
+
+  <!-- Earnings and Deductions -->
+  <div style="display:flex; justify-content:space-between; gap:20px;">
+    <!-- Earnings -->
+    <table class="salary-table">
+      <tr><th colspan="2">Earnings</th></tr>
+      <tr>
+        <th>Basic</th>
+        <td>{{ paycheck.Basic }}</td>
+      </tr>
+      <tr>
+        <th>HRA</th>
+        <td>{{ paycheck.HRA }}</td>
+      </tr>
+      <tr>
+        <th>Allowances</th>
+        <td>{{ paycheck.Allowances }}</td>
+      </tr>
+      <tr>
+        <th>Bonus</th>
+        <td>{{ paycheck.Bonus }}</td>
+      </tr>
+      <tr>
+        <th>Total Earnings</th>
+        <td>{{ paycheck.TotalEarnings }}</td>
+      </tr>
+    </table>
+
+    <!-- Deductions -->
+    <table class="salary-table">
+      <tr><th colspan="2">Deductions</th></tr>
+      <tr>
+        <th>Tax</th>
+        <td>{{ paycheck.Tax }}</td>
+      </tr>
+      <tr>
+        <th>PF</th>
+        <td>{{ paycheck.PF }}</td>
+      </tr>
+      <tr>
+        <th>Loan</th>
+        <td>{{ paycheck.Loan }}</td>
+      </tr>
+      <tr>
+        <th>Other Deductions</th>
+        <td>{{ paycheck.OtherDeductions }}</td>
+      </tr>
+      <tr>
+        <th>Total Deductions</th>
+        <td>{{ paycheck.TotalDeductions }}</td>
+      </tr>
+      <tr>
+        <th>Net Salary</th>
+        <td><strong>{{ paycheck.NetSalary }}</strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Download Button -->
+  <a href="{% url 'paycheck_pdf' employee.EmpId paycheck.Month %}" class="btn-download">
+    Download PDF
+  </a>
+
+  {% elif employee %}
+    <div class="alert">
+      No paycheck found for the selected month.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

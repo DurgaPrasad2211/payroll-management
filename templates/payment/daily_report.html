@@ -1,0 +1,194 @@
+{% extends 'payment/base.html' %}
+{% load static %}
+
+{% block title %}Employee Daily Report{% endblock %}
+
+{% block body %}
+<style>
+    body {
+        background: url("{% static 'images/SSSD_logo.jpg' %}") no-repeat center;
+        background-size: cover;
+        margin-top: 10px;
+        padding: 0;
+        font-family: Arial, sans-serif;
+    }
+    .report-container {
+        max-width: 100%;
+        margin: 10px auto;
+        background: rgba(254, 246, 246, 0.9);
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .header-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+    th {
+        background: #1a3e72;
+        color: white;
+        text-align: center;
+        height: 50px;
+    }
+    th, td {
+        padding: 8px;
+        border-bottom: 1px solid #ccc;
+    }
+    tr:nth-child(even) {
+        background: #f8f9fa;
+    }
+    tr.expandable {
+        cursor: pointer;
+        background: #f8f8f9ff;
+    }
+    tr.expandable:hover {
+        background: #cdd0d6ff;
+    }
+    .hidden-row {
+        display: none;
+        background: #f9f9f9;
+    
+    }
+    .hidden-row td {
+        padding: 0;
+        height: 50px;
+    }
+    .export-buttons {
+        text-align: right;
+        margin: 10px 0;
+    }
+    .export-buttons a {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #fff;
+        font-size: 13px;
+    }
+    .btn-pdf {
+        background: #e53935;
+    }
+    .btn-excel {
+        background: #28a745;
+    }
+</style>
+
+<div class="report-container">
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; 
+                border-bottom:1px solid #ccc; padding-bottom:10px;">
+        <div class="header-logo">
+            <img src="{% static 'images/SSSD_logo.jpg' %}" alt="Logo" style="height:50px;">
+            <h2 style="margin:0; font-size:22px; color:#1a1a1a;">Employee Daily Report</h2>
+        </div>
+        <div style="background-color:#e8eaf6; padding:5px 10px; border-radius:5px; font-size:14px;">
+            {{ current_time|date:"l, d F Y H:i:s a" }}
+        </div>
+    </div>
+
+    <!-- 🔍 Search + Filter -->
+    <form method="get" style="display:flex; gap:10px; margin-bottom:20px; justify-content:flex-end;">
+        <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search by ID or Name"
+            style="padding:6px 10px; border-radius:6px; border:1px solid #ccc;">
+        <input type="date" name="date" value="{{ request.GET.date }}"
+            style="padding:6px 10px; border-radius:6px; border:1px solid #ccc;">
+        <button type="submit"
+            style="background:#0a2a66; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer;">
+            Filter
+        </button>
+        <a href="{% url 'daily_report' %}"
+            style="background:#dc3545; color:white; padding:8px 16px; border-radius:6px; text-decoration:none;">
+            Reset
+        </a>
+    </form>
+
+    <!-- 🔹 Employee Summary -->
+    <table>
+        <thead>
+            <tr>
+                <th style="width:15%;">Employee Id</th>
+                <th style="width:30%;">Full Name</th>
+                <th style="width:15%;">Total Hours</th>
+                <th style="width:15%;">Total Overtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in totals %}
+            <tr class="expandable" onclick="toggleCollapse('emp{{ forloop.counter }}')">
+                <td>{{ emp.EmpId }}</td>
+                <td>{{ emp.EmpId__FullName }}</td>
+                <td>{{ emp.total_hours }}</td>
+                <td>{{ emp.total_overtime|floatformat:1 }}</td>
+            </tr>
+
+            <!-- Expandable Details -->
+            <tr id="emp{{ forloop.counter }}" class="hidden-row">
+                <td colspan="4">
+                    <!-- ✅ Export Buttons -->
+                    <div class="export-buttons">
+                        <a href="{% url 'export_pdf' emp.EmpId %}" class="btn-pdf">📄 Download PDF</a>
+                        <a href="{% url 'export_excel' emp.EmpId %}" class="btn-excel">📊 Download Excel</a>
+                    </div>
+
+                    <!-- ✅ Employee Records -->
+                    <table>
+                        <thead >
+                            <tr>
+                               
+                                <th style="width:15%;">Date</th>
+                                <th style="width:25%;">Work Hours</th>
+                                <th style="width:25%;">Overtime</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        {% for record in daily_list %}
+        {% if record.EmpId.EmpId == emp.EmpId %}
+        <tr>
+            
+            <td>{{ record.Date|date:"M. d, Y" }}</td>
+            <td>{{ record.WorkHours }}</td>
+            <td>{{ record.Overtime|floatformat:1 }}</td>
+        </tr>
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" style="text-align:center; padding:10px;">No records available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center; padding:10px;">No summary available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div style="text-align:center; margin-top:30px; color:#777; font-size:12px;">
+        © {{ current_time|date:"Y" }} SSSD Corp | All Rights Reserved
+    </div>
+</div>
+
+<script>
+    function toggleCollapse(id) {
+        var row = document.getElementById(id);
+        if (row.style.display === "none" || row.style.display === "") {
+            row.style.display = "table-row";
+        } else {
+            row.style.display = "none";
+        }
+    }
+</script>
+{% endblock %}
